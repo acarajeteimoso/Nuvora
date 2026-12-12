@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuvora — Seu espaço, seu ritmo, sua evolução</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg-main: #120d1d;
+      --bg-panel: #1d162e;
+      --bg-panel-soft: #261d3c;
+      --primary: #8b5cf6;
+      --secondary: #a78bfa;
+      --highlight: #ddd6fe;
+      --text-main: #f8f7fc;
+      --text-muted: #b8b0cf;
+      --border-color: #362954;
+      --dot-routine: #38bdf8;
+      --dot-goal: #a855f7;
+      --dot-reminder: #34d399;
+      --shadow: 0 10px 28px rgba(7, 4, 15, 0.35);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f6f3fc;
+      --bg-panel: #ffffff;
+      --bg-panel-soft: #efe9fb;
+      --primary: #7c3aed;
+      --secondary: #8b5cf6;
+      --highlight: #6d28d9;
+      --text-main: #1b142b;
+      --text-muted: #5c5275;
+      --border-color: #ddd2f3;
+      --shadow: 0 8px 22px rgba(76, 29, 149, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: var(--bg-panel-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    button:hover { border-color: var(--secondary); }
+    button.primary { background: var(--primary); color: #fff; font-weight: 600; }
+    button.primary:hover { background: var(--secondary); }
+    button.ghost { background: transparent; border-color: var(--border-color); }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    [data-theme="light"] button.danger { color: #b91c1c; }
+
+    input, select, textarea {
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    .app-shell { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; white-space: nowrap; }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 30%, #c4b5fd, #6d28d9 70%, #2e1065);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
+    }
+
+    .search-wrap { position: relative; flex: 1; max-width: 440px; }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .search-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--bg-panel-soft); }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-color);
+      color: var(--highlight);
+    }
+
+    .desktop-nav { display: none; }
+    main { padding: 18px 16px 92px; max-width: 1240px; width: 100%; margin: 0 auto; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 8px;
+    }
+
+    nav.bottom-nav button {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding: 6px 4px;
+    }
+    nav.bottom-nav button.active { color: var(--highlight); font-weight: 600; }
+
+    @media (min-width: 900px) {
+      .app-shell { grid-template-columns: 230px 1fr; }
+      .desktop-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 18px 14px;
+        background: var(--bg-panel);
+        border-right: 1px solid var(--border-color);
+      }
+      .desktop-nav button {
+        justify-content: flex-start;
+        background: transparent;
+        border: none;
+        padding: 10px 14px;
+        color: var(--text-muted);
+        text-align: left;
+      }
+      .desktop-nav button.active { background: var(--bg-panel-soft); color: var(--highlight); font-weight: 600; }
+      nav.bottom-nav { display: none; }
+      main { padding: 24px 28px 40px; }
+    }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60; display: none; }
+    .drawer-backdrop.open { display: block; }
+    aside.drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      max-width: 88vw;
+      height: 100vh;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      z-index: 70;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: right 0.25s ease;
+    }
+    aside.drawer.open { right: 0; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .muted { color: var(--text-muted); font-size: 0.9rem; }
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 10px; }
+
+    .canvas-board {
+      position: relative;
+      min-height: 440px;
+      border-radius: var(--radius-lg);
+      border: 1px dashed var(--border-color);
+      padding: 16px;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sticker {
+      position: absolute;
+      z-index: 5;
+      user-select: none;
+      touch-action: none;
+      font-size: 2rem;
+      padding: 6px 10px;
+      border-radius: 14px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(221, 214, 254, 0.25);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-main);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.25s ease; }
+
+    .activity-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      min-height: 165px;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      background-size: cover;
+      background-position: center;
+    }
+    .activity-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(14,9,26,0.12) 0%, rgba(14,9,26,0.88) 100%);
+    }
+    .activity-card-body { position: relative; z-index: 2; padding: 14px; width: 100%; color: #fff; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+    .cal-day {
+      min-height: 68px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      background: var(--bg-main);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cal-day.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .cal-day.selected { background: var(--bg-panel-soft); }
+    .dots { display: flex; gap: 4px; flex-wrap: wrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-track { height: 12px; background: var(--bg-main); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-val { height: 100%; background: var(--primary); }
+
+    .offline-banner {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      display: none;
+    }
+    [data-theme="light"] .offline-banner { color: #92400e; }
+    .offline-banner.visible { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="desktop-nav" id="desktopNav"></aside>
+
+    <div>
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="4.5" fill="#fff"/>
+              <path d="M4.5 13.5C4.5 8.8 8.3 5 13 5" stroke="#ddd6fe" stroke-width="2" stroke-linecap="round"/>
+              <path d="M19.5 10.5C19.5 15.2 15.7 19 11 19" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round"/>
+              <path d="M18.5 4.5L19.1 6.2L20.8 6.8L19.1 7.4L18.5 9.1L17.9 7.4L16.2 6.8L17.9 6.2L18.5 4.5Z" fill="#fff"/>
+            </svg>
+          </div>
+          <span>Nuvora</span>
+        </div>
+
+        <div class="search-wrap">
+          <input id="globalSearch" type="search" placeholder="Buscar atividades, metas, rotinas, notas..." aria-label="Busca global" />
+          <div id="searchResults" class="search-results" style="display:none;"></div>
+        </div>
+
+        <button class="ghost" id="notifBtn" title="Notificações">🔔 <span id="notifBadge" class="badge">2</span></button>
+        <button class="ghost" id="themeBtn" title="Alternar tema">🌓</button>
+        <button class="ghost" id="menuBtn" title="Menu">☰</button>
+      </header>
+
+      <main id="appMain">
+        <div id="offlineBanner" class="offline-banner">
+          Modo offline de leitura ativo: você pode consultar seus dados salvos, mas alterações ficam bloqueadas até a conexão voltar.
+        </div>
+        <div id="pageContent"></div>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="mobileNav"></nav>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="sideDrawer">
+    <div class="between">
+      <h3>Menu Nuvora</h3>
+      <button class="ghost" id="closeDrawer">✕</button>
+    </div>
+    <p class="muted" id="drawerUserLabel">Conta ativa</p>
+    <hr style="border-color: var(--border-color); opacity: 0.4;" />
+    <button onclick="openDrawerSection('profile')">👤 Perfil e Conta</button>
+    <button onclick="openDrawerSection('settings')">⚙️ Configurações</button>
+    <button onclick="openDrawerSection('trash')">🗑️ Lixeira (<span id="trashCount">0</span>)</button>
+    <button onclick="exportDataCSV()">📤 Exportar dados (Planilha CSV)</button>
+    <button onclick="window.print()">📄 Exportar / Imprimir PDF</button>
+    <button id="installPwaBtn" class="primary" style="display:none;">📲 Instalar Nuvora</button>
+  </aside>
+
+  <script>
+    const CATEGORIES = ["Criatividade", "Aprendizado", "Habilidades", "Desenvolvimento pessoal", "Projetos", "Outros"];
+    const PRIORITIES = ["Baixa", "Média", "Alta", "Urgente"];
+    const STICKERS = ["🌙", "✨", "🪐", "💜", "🌿", "⭐"];
+
+    const DEFAULT_STATE = {
+      user: { name: "Explorador Nuvora", email: "voce@nuvora.app", loggedIn: true },
+      preferences: {
+        theme: "dark",
+        notificationsEnabled: true,
+        routineReminderTime: "08:00",
+        goalReminderEnabled: true,
+        soundMuted: false,
+        panelBg: "linear-gradient(135deg, rgba(139,92,246,0.12), rgba(29,22,46,0.85))",
+        editMode: false,
+        widgets: { routines: true, goals: true, summary: true, activities: true },
+        stickers: [{ id: "st-1", emoji: "✨", x: 78, y: 14 }]
+      },
+      routines: [
+        { id: "r-1", title: "Planejar o foco do dia", doneToday: true },
+        { id: "r-2", title: "Leitura e revisão de 20 min", doneToday: false },
+        { id: "r-3", title: "Alongamento e pausa de telas", doneToday: false }
+      ],
+      activities: [
+        {
+          id: "act-1",
+          name: "Ilustração Digital",
+          category: "Criatividade",
+          description: "Estudo de luz, anatomia e composições minimalistas.",
+          color: "#8b5cf6",
+          startDate: "2026-11-01",
+          priority: "Alta",
+          cover: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          id: "act-2",
+          name: "Inglês Técnico",
+          category: "Aprendizado",
+          description: "Vocabulário de tecnologia, leitura e escuta diária.",
+          color: "#a78bfa",
+          startDate: "2026-10-15",
+          priority: "Urgente",
+          cover: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=60"
+        }
+      ],
+      goals: [
+        { id: "g-1", activityId: "act-1", title: "Concluir série de 4 artes autorais", deadline: "2026-12-28", steps: [true, true, false, false] },
+        { id: "g-2", activityId: "act-2", title: "Ler 12 artigos longos em inglês", deadline: "2026-12-20", steps: [true, false, false, false] }
+      ],
+      sessions: [
+        { id: "s-1", activityId: "act-1", minutes: 50, date: "2026-12-12", note: "Estudo de sombras" },
+        { id: "s-2", activityId: "act-2", minutes: 35, date: "2026-12-11", note: "Leitura guiada" }
+      ],
+      notes: [
+        { id: "n-1", activityId: "act-1", title: "Paleta lilás com alto contraste", content: "Usar fundos escuros profundos ajuda a destacar camadas em lilás claro sem cansar a vista.", date: "2026-12-12" }
+      ],
+      reminders: [
+        { id: "rem-1", title: "Revisar metas da semana", description: "Atualizar etapas concluídas antes do fechamento.", date: "2026-12-15", time: "19:00", color: "#34d399" }
+      ],
+      trash: []
+    };
+
+    const STORAGE_KEY = "nuvora_state_v1";
+    let state = loadState();
+    let currentPage = "home";
+    let selectedActivityId = null;
+    let activitySubTab = "overview";
+    let selectedCategory = "Todas";
+    let statsPeriod = "month";
+    let statsActivityFilter = "all";
+    let calDate = new Date(2026, 11, 1);
+    let selectedCalDay = "2026-12-12";
+    let deferredPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderShellChrome();
+    }
+
+    function isOnline() { return navigator.onLine; }
+
+    function guardWrite() {
+      if (!isOnline()) {
+        alert("Você está offline. O modo offline permite apenas leitura até a conexão voltar.");
+        return false;
+      }
+      return true;
+    }
+
+    function goalProgress(goal) { return goal.steps.filter(Boolean).length * 25; }
+    function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 8); }
+
+    function moveToTrash(type, item) {
+      if (!guardWrite()) return;
+      state.trash.unshift({ id: uid("tr"), type, deletedAt: new Date().toISOString().slice(0, 10), item });
+      saveState();
+      render();
+    }
+
+    function renderShellChrome() {
+      document.documentElement.setAttribute("data-theme", state.preferences.theme || "dark");
+      document.getElementById("offlineBanner").classList.toggle("visible", !isOnline());
+      document.getElementById("trashCount").textContent = state.trash.length;
+      document.getElementById("drawerUserLabel").textContent = `${state.user.name} (${state.user.email})`;
+
+      const navItems = [
+        { id: "home", label: "Início", icon: "🏠" },
+        { id: "activities", label: "Atividades", icon: "✦" },
+        { id: "calendar", label: "Calendário", icon: "📅" },
+        { id: "stats", label: "Estatísticas", icon: "📊" }
+      ];
+
+      document.getElementById("desktopNav").innerHTML = `
+        <div class="mb-2"><span class="badge">Navegação</span></div>
+        ${navItems.map(n => `<button class="${currentPage === n.id ? "active" : ""}" onclick="navigate('${n.id}')">${n.icon} &nbsp;${n.label}</button>`).join("")}
+      `;
+
+      document.getElementById("mobileNav").innerHTML = navItems.map(n => `
+        <button class="${currentPage === n.id ? "active" : ""}" onclick="navigate('${n.id}')"><span>${n.icon}</span><span>${n.label}</span></button>
+      `).join("");
+    }
+
+    function navigate(page) {
+      currentPage = page;
+      selectedActivityId = null;
+      render();
+    }
+
+    function render() {
+      renderShellChrome();
+      const container = document.getElementById("pageContent");
+      if (currentPage === "home") container.innerHTML = renderHome();
+      else if (currentPage === "activities") container.innerHTML = selectedActivityId ? renderActivityDetail() : renderActivitiesList();
+      else if (currentPage === "calendar") container.innerHTML = renderCalendar();
+      else if (currentPage === "stats") container.innerHTML = renderStats();
+      else if (currentPage === "profile") container.innerHTML = renderProfile();
+      else if (currentPage === "settings") container.innerHTML = renderSettings();
+      else if (currentPage === "trash") container.innerHTML = renderTrash();
+      bindStickerDrag();
+    }
+
+    function renderHome() {
+      const edit = state.preferences.editMode;
+      const doneRoutines = state.routines.filter(r => r.doneToday).length;
+      const avgGoal = state.goals.length ? Math.round(state.goals.reduce((acc, g) => acc + goalProgress(g), 0) / state.goals.length) : 0;
+
+      return `
+        <div class="between mb-2">
+          <div><h2>Início</h2><p class="muted">Seu espaço, seu ritmo, sua evolução.</p></div>
+          <button class="${edit ? "primary" : "ghost"}" onclick="toggleEditMode()">${edit ? "✓ Concluir edição" : "✎ Modo de edição"}</button>
+        </div>
+        ${edit ? `
+          <div class="panel mb-2">
+            <h4 class="mb-2">Personalizar painel</h4>
+            <div class="row">
+              <select style="max-width:260px" onchange="changePanelBg(this.value)">
+                <option value="linear-gradient(135deg, rgba(139,92,246,0.12), rgba(29,22,46,0.85))">Fundo Nebulosa Lilás</option>
+                <option value="linear-gradient(135deg, rgba(56,189,248,0.12), rgba(139,92,246,0.18))">Fundo Crepúsculo</option>
+                <option value="radial-gradient(circle at top right, rgba(167,139,250,0.22), transparent 60%)">Fundo Brilho Suave</option>
+              </select>
+              ${STICKERS.map(s => `<button onclick="addSticker('${s}')">${s} Adesivo</button>`).join("")}
+            </div>
+            <div class="row mt-2">
+              <label class="row"><input type="checkbox" ${state.preferences.widgets.summary ? "checked" : ""} onchange="toggleWidget('summary', this.checked)" /> Resumo do dia</label>
+              <label class="row"><input type="checkbox" ${state.preferences.widgets.routines ? "checked" : ""} onchange="toggleWidget('routines', this.checked)" /> Rotinas de hoje</label>
+              <label class="row"><input type="checkbox" ${state.preferences.widgets.goals ? "checked" : ""} onchange="toggleWidget('goals', this.checked)" /> Metas em andamento</label>
+              <label class="row"><input type="checkbox" ${state.preferences.widgets.activities ? "checked" : ""} onchange="toggleWidget('activities', this.checked)" /> Atividades</label>
+            </div>
+          </div>
+        ` : ""}
+        <div class="canvas-board" id="homeCanvas" style="background: ${state.preferences.panelBg};">
+          ${state.preferences.stickers.map(st => `
+            <div class="sticker" data-sticker-id="${st.id}" style="left:${st.x}%; top:${st.y}%;">
+              ${st.emoji}
+              ${edit ? `<button style="padding:2px 6px;font-size:0.7rem" onclick="removeSticker('${st.id}')">✕</button>` : ""}
+            </div>
+          `).join("")}
+          <div class="widgets-grid">
+            ${state.preferences.widgets.summary ? `
+              <div class="panel">
+                <div class="between mb-2"><h4>Resumo do dia</h4><span class="badge">Hoje</span></div>
+                <p class="mt-2">Rotinas concluídas: <strong>${doneRoutines}/${state.routines.length}</strong></p>
+                <p class="mt-2">Progresso médio das metas: <strong>${avgGoal}%</strong></p>
+                <p class="mt-2">Atividades ativas: <strong>${state.activities.length}</strong></p>
+              </div>
+            ` : ""}
+            ${state.preferences.widgets.routines ? `
+              <div class="panel">
+                <div class="between mb-2"><h4>Rotinas de hoje</h4><span class="badge">${doneRoutines}/${state.routines.length}</span></div>
+                <form onsubmit="addRoutine(event)" class="row mb-2">
+                  <input id="newRoutineInput" placeholder="Nova rotina..." required style="flex:1" />
+                  <button class="primary" type="submit">+</button>
+                </form>
+                ${state.routines.map(r => `
+                  <div class="between mt-2">
+                    <label class="row" style="flex:1">
+                      <input type="checkbox" ${r.doneToday ? "checked" : ""} onchange="toggleRoutine('${r.id}')" />
+                      <span style="${r.doneToday ? "text-decoration:line-through;opacity:0.65" : ""}">${r.title}</span>
+                    </label>
+                    ${edit ? `<button class="danger" onclick="deleteRoutine('${r.id}')">🗑</button>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+            ${state.preferences.widgets.goals ? `
+              <div class="panel">
+                <div class="between mb-2"><h4>Metas em andamento</h4><span class="badge">${state.goals.length}</span></div>
+                ${state.goals.map(g => {
+                  const pct = goalProgress(g);
+                  return `<div class="mt-2"><div class="between"><span>${g.title}</span><strong>${pct}%</strong></div><div class="progress-bar mt-2"><div class="progress-fill" style="width:${pct}%"></div></div><small class="muted">Prazo: ${g.deadline}</small></div>`;
+                }).join("")}
+              </div>
+            ` : ""}
+            ${state.preferences.widgets.activities ? `
+              <div class="panel">
+                <div class="between mb-2"><h4>Atividades</h4><button class="ghost" onclick="navigate('activities')">Ver todas</button></div>
+                ${state.activities.map(a => `<div class="between mt-2" style="cursor:pointer" onclick="openActivity('${a.id}')"><span><span class="dot" style="background:${a.color}"></span> &nbsp;${a.name}</span><span class="badge">${a.category}</span></div>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleEditMode() { if (!guardWrite()) return; state.preferences.editMode = !state.preferences.editMode; saveState(); render(); }
+    function changePanelBg(val) { if (!guardWrite()) return; state.preferences.panelBg = val; saveState(); render(); }
+    function toggleWidget(key, checked) { if (!guardWrite()) return; state.preferences.widgets[key] = checked; saveState(); render(); }
+    function addSticker(emoji) { if (!guardWrite()) return; state.preferences.stickers.push({ id: uid("st"), emoji, x: 20 + Math.random() * 50, y: 20 + Math.random() * 50 }); saveState(); render(); }
+    function removeSticker(id) { if (!guardWrite()) return; state.preferences.stickers = state.preferences.stickers.filter(s => s.id !== id); saveState(); render(); }
+
+    function bindStickerDrag() {
+      if (!state.preferences.editMode) return;
+      const canvas = document.getElementById("homeCanvas");
+      if (!canvas) return;
+      canvas.querySelectorAll(".sticker").forEach(el => {
+        el.onpointerdown = e => {
+          if (e.target.tagName === "BUTTON") return;
+          const id = el.dataset.stickerId;
+          const rect = canvas.getBoundingClientRect();
+          const onMove = ev => {
+            const x = Math.max(2, Math.min(88, ((ev.clientX - rect.left) / rect.width) * 100));
+            const y = Math.max(2, Math.min(85, ((ev.clientY - rect.top) / rect.height) * 100));
+            el.style.left = x + "%"; el.style.top = y + "%";
+            const st = state.preferences.stickers.find(s => s.id === id);
+            if (st) { st.x = Math.round(x); st.y = Math.round(y); }
+          };
+          const onUp = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            if (isOnline()) saveState();
+          };
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+        };
+      });
+    }
+
+    function addRoutine(e) { e.preventDefault(); if (!guardWrite()) return; const input = document.getElementById("newRoutineInput"); if (!input.value.trim()) return; state.routines.push({ id: uid("r"), title: input.value.trim(), doneToday: false }); saveState(); render(); }
+    function toggleRoutine(id) { if (!guardWrite()) return; const r = state.routines.find(x => x.id === id); if (r) r.doneToday = !r.doneToday; saveState(); render(); }
+    function deleteRoutine(id) { const idx = state.routines.findIndex(x => x.id === id); if (idx === -1) return; const [removed] = state.routines.splice(idx, 1); moveToTrash("Rotina", removed); }
+
+    function renderActivitiesList() {
+      const filtered = selectedCategory === "Todas" ? state.activities : state.activities.filter(a => a.category === selectedCategory);
+      return `
+        <div class="between mb-2"><div><h2>Atividades</h2><p class="muted">Espaço para o que você está aprendendo, criando ou desenvolvendo.</p></div></div>
+        <div class="row mb-2">
+          <button class="${selectedCategory === "Todas" ? "primary" : "ghost"}" onclick="setCategory('Todas')">Todas</button>
+          ${CATEGORIES.map(c => `<button class="${selectedCategory === c ? "primary" : "ghost"}" onclick="setCategory('${c}')">${c}</button>`).join("")}
+        </div>
+        <div class="panel mb-2">
+          <h4 class="mb-2">Nova atividade</h4>
+          <form onsubmit="createActivity(event)" class="grid-2">
+            <input id="actName" placeholder="Nome da atividade" required />
+            <select id="actCat">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select>
+            <select id="actPrio">${PRIORITIES.map(p => `<option>${p}</option>`).join("")}</select>
+            <input id="actColor" type="color" value="#8b5cf6" />
+            <input id="actCover" placeholder="URL da imagem de capa (opcional)" />
+            <input id="actDesc" placeholder="Descrição curta do objetivo" />
+            <button class="primary" type="submit">Criar atividade</button>
+          </form>
+        </div>
+        <div class="grid-3 mt-3">
+          ${filtered.map(a => `
+            <div class="activity-card" style="background-image:url('${a.cover || ""}'); border-color:${a.color}" onclick="openActivity('${a.id}')">
+              <div class="activity-card-body">
+                <span class="badge">${a.category}</span>
+                <h3 class="mt-2">${a.name}</h3>
+                <small class="muted" style="color:#ddd6fe">Prioridade: ${a.priority}</small>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function setCategory(cat) { selectedCategory = cat; render(); }
+
+    function createActivity(e) {
+      e.preventDefault();
+      if (!guardWrite()) return;
+      state.activities.unshift({
+        id: uid("act"),
+        name: document.getElementById("actName").value.trim(),
+        category: document.getElementById("actCat").value,
+        priority: document.getElementById("actPrio").value,
+        color: document.getElementById("actColor").value,
+        cover: document.getElementById("actCover").value.trim() || "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=60",
+        description: document.getElementById("actDesc").value.trim(),
+        startDate: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      render();
+    }
+
+    function openActivity(id) { currentPage = "activities"; selectedActivityId = id; activitySubTab = "overview"; render(); }
+
+    function renderActivityDetail() {
+      const act = state.activities.find(a => a.id === selectedActivityId);
+      if (!act) return "<p>Atividade não encontrada.</p>";
+      const actGoals = state.goals.filter(g => g.activityId === act.id);
+      const actSessions = state.sessions.filter(s => s.activityId === act.id);
+      const actNotes = state.notes.filter(n => n.activityId === act.id);
+      const totalMins = actSessions.reduce((sum, s) => sum + Number(s.minutes || 0), 0);
+
+      return `
+        <div class="between mb-2">
+          <button class="ghost" onclick="selectedActivityId=null;render()">← Voltar para Atividades</button>
+          <button class="danger" onclick="deleteActivity('${act.id}')">Mover para lixeira</button>
+        </div>
+        <div class="panel mb-2">
+          <div class="between">
+            <div><span class="badge">${act.category}</span><h2 class="mt-2">${act.name}</h2></div>
+            <span class="badge">Prioridade: ${act.priority}</span>
+          </div>
+          <div class="row mt-3">
+            <button class="${activitySubTab === "overview" ? "primary" : "ghost"}" onclick="activitySubTab='overview';render()">A. Visão geral</button>
+            <button class="${activitySubTab === "goals" ? "primary" : "ghost"}" onclick="activitySubTab='goals';render()">B. Metas (${actGoals.length})</button>
+            <button class="${activitySubTab === "time" ? "primary" : "ghost"}" onclick="activitySubTab='time';render()">C. Tempo dedicado (${totalMins} min)</button>
+            <button class="${activitySubTab === "notes" ? "primary" : "ghost"}" onclick="activitySubTab='notes';render()">D. Anotações e diário (${actNotes.length})</button>
+          </div>
+        </div>
+        ${activitySubTab === "overview" ? `<div class="panel"><p><strong>Descrição:</strong> ${act.description || "Sem descrição."}</p><p class="mt-2"><strong>Início:</strong> ${act.startDate}</p><p class="mt-2"><strong>Cor de identificação:</strong> <span class="dot" style="background:${act.color}"></span> ${act.color}</p></div>` : ""}
+        ${activitySubTab === "goals" ? `
+          <div class="panel mb-2">
+            <h4 class="mb-2">Nova meta (4 etapas = 25% cada)</h4>
+            <form onsubmit="addGoal(event, '${act.id}')" class="row">
+              <input id="goalTitle" placeholder="Título da meta" required style="flex:2" />
+              <input id="goalDeadline" type="date" value="2026-12-30" required style="max-width:190px" />
+              <button class="primary" type="submit">Adicionar meta</button>
+            </form>
+          </div>
+          ${actGoals.map(g => {
+            const pct = goalProgress(g);
+            return `
+              <div class="panel mb-2">
+                <div class="between"><h4>${g.title}</h4><strong>${pct}%</strong></div>
+                <p class="muted mt-2">Prazo (reflete no Calendário):</p>
+                <input type="date" value="${g.deadline}" style="max-width:200px" class="mt-2" onchange="updateGoalDeadline('${g.id}', this.value)" />
+                <div class="progress-bar mt-2"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div class="row mt-2">${g.steps.map((done, i) => `<label class="row"><input type="checkbox" ${done ? "checked" : ""} onchange="toggleGoalStep('${g.id}', ${i})" /> Etapa ${i + 1}</label>`).join("")}</div>
+              </div>
+            `;
+          }).join("")}
+        ` : ""}
+        ${activitySubTab === "time" ? `
+          <div class="panel mb-2">
+            <h4 class="mb-2">Registrar sessão de tempo dedicado</h4>
+            <p class="muted mb-2">Registre aqui a duração da sessão concluída.</p>
+            <form onsubmit="addSession(event, '${act.id}')" class="row">
+              <input id="sessMins" type="number" min="1" placeholder="Minutos" required style="max-width:130px" />
+              <input id="sessDate" type="date" value="2026-12-12" required style="max-width:180px" />
+              <input id="sessNote" placeholder="Resumo da sessão" style="flex:1" />
+              <button class="primary" type="submit">Registrar</button>
+            </form>
+          </div>
+          <div class="panel"><h4>Total acumulado: ${totalMins} minutos</h4>${actSessions.map(s => `<div class="between mt-2"><span>${s.date} — ${s.note || "Sessão registrada"}</span><strong>${s.minutes} min</strong></div>`).join("")}</div>
+        ` : ""}
+        ${activitySubTab === "notes" ? `
+          <div class="panel mb-2">
+            <h4 class="mb-2">Nova anotação no diário</h4>
+            <form onsubmit="addNote(event, '${act.id}')" class="grid-2">
+              <input id="noteTitle" placeholder="Título" required />
+              <input id="noteDate" type="date" value="2026-12-12" required />
+              <textarea id="noteBody" rows="3" placeholder="Aprendizados, ideias, conquistas ou dificuldades..." style="grid-column:1/-1" required></textarea>
+              <button class="primary" type="submit">Salvar anotação</button>
+            </form>
+          </div>
+          ${actNotes.map(n => `<div class="panel mb-2"><div class="between"><h4>${n.title}</h4><span class="badge">${n.date}</span></div><p class="mt-2">${n.content}</p></div>`).join("")}
+        ` : ""}
+      `;
+    }
+
+    function deleteActivity(id) { const idx = state.activities.findIndex(a => a.id === id); if (idx === -1) return; const [removed] = state.activities.splice(idx, 1); selectedActivityId = null; moveToTrash("Atividade", removed); }
+    function addGoal(e, activityId) { e.preventDefault(); if (!guardWrite()) return; state.goals.push({ id: uid("g"), activityId, title: document.getElementById("goalTitle").value.trim(), deadline: document.getElementById("goalDeadline").value, steps: [false, false, false, false] }); saveState(); render(); }
+    function toggleGoalStep(goalId, stepIdx) { if (!guardWrite()) return; const g = state.goals.find(x => x.id === goalId); if (g) g.steps[stepIdx] = !g.steps[stepIdx]; saveState(); render(); }
+    function updateGoalDeadline(goalId, newDate) { if (!guardWrite()) return; const g = state.goals.find(x => x.id === goalId); if (g) g.deadline = newDate; saveState(); render(); }
+    function addSession(e, activityId) { e.preventDefault(); if (!guardWrite()) return; state.sessions.unshift({ id: uid("s"), activityId, minutes: Number(document.getElementById("sessMins").value), date: document.getElementById("sessDate").value, note: document.getElementById("sessNote").value.trim() }); saveState(); render(); }
+    function addNote(e, activityId) { e.preventDefault(); if (!guardWrite()) return; state.notes.unshift({ id: uid("n"), activityId, title: document.getElementById("noteTitle").value.trim(), date: document.getElementById("noteDate").value, content: document.getElementById("noteBody").value.trim() }); saveState(); render(); }
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthLabel = calDate.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dayGoals = state.goals.filter(g => g.deadline === iso);
+        const dayRems = state.reminders.filter(r => r.date === iso);
+        const hasRoutines = state.routines.length > 0;
+        cells += `
+          <button class="cal-day ${iso === "2026-12-12" ? "today" : ""} ${iso === selectedCalDay ? "selected" : ""}" onclick="selectedCalDay='${iso}';render()">
+            <strong>${d}</strong>
+            <div class="dots">
+              ${hasRoutines ? `<span class="dot" style="background:var(--dot-routine)"></span>` : ""}
+              ${dayGoals.map(() => `<span class="dot" style="background:var(--dot-goal)"></span>`).join("")}
+              ${dayRems.map(r => `<span class="dot" style="background:${r.color || "var(--dot-reminder)"}"></span>`).join("")}
+            </div>
+          </button>
+        `;
+      }
+
+      const selGoals = state.goals.filter(g => g.deadline === selectedCalDay);
+      const selRems = state.reminders.filter(r => r.date === selectedCalDay);
+
+      return `
+        <div class="between mb-2">
+          <h2>Calendário</h2>
+          <div class="row">
+            <span class="badge"><span class="dot" style="background:var(--dot-routine)"></span> Rotinas</span>
+            <span class="badge"><span class="dot" style="background:var(--dot-goal)"></span> Metas</span>
+            <span class="badge"><span class="dot" style="background:var(--dot-reminder)"></span> Lembretes</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="between">
+              <button class="ghost" onclick="changeMonth(-1)">←</button>
+              <h3 style="text-transform:capitalize">${monthLabel}</h3>
+              <button class="ghost" onclick="changeMonth(1)">→</button>
+            </div>
+            <div class="cal-grid">${cells}</div>
+          </div>
+          <div class="panel">
+            <h3>Dia selecionado: ${selectedCalDay}</h3>
+            <h4 class="mt-3">Prazos de metas</h4>
+            ${selGoals.length ? selGoals.map(g => `<p class="mt-2">• ${g.title} (${goalProgress(g)}%)</p>`).join("") : `<p class="muted mt-2">Nenhum prazo nesta data.</p>`}
+            <h4 class="mt-3">Lembretes personalizados</h4>
+            ${selRems.length ? selRems.map(r => `<p class="mt-2">• <strong>${r.time}</strong> — ${r.title} <span class="muted">${r.description || ""}</span></p>`).join("") : `<p class="muted mt-2">Nenhum lembrete nesta data.</p>`}
+            <h4 class="mt-3">Rotinas programadas</h4>
+            ${state.routines.map(r => `<p class="mt-2">• ${r.title}</p>`).join("")}
+            <hr style="margin:14px 0;border-color:var(--border-color);opacity:0.4" />
+            <h4>Novo lembrete</h4>
+            <form onsubmit="addReminder(event)" class="grid-2 mt-2">
+              <input id="remTitle" placeholder="Título do lembrete" required />
+              <input id="remDate" type="date" value="${selectedCalDay}" required />
+              <input id="remTime" type="time" value="10:00" required />
+              <input id="remColor" type="color" value="#34d399" />
+              <input id="remDesc" placeholder="Descrição" style="grid-column:1/-1" />
+              <button class="primary" type="submit">Salvar lembrete</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeMonth(delta) { calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1); render(); }
+    function addReminder(e) { e.preventDefault(); if (!guardWrite()) return; state.reminders.push({ id: uid("rem"), title: document.getElementById("remTitle").value.trim(), date: document.getElementById("remDate").value, time: document.getElementById("remTime").value, color: document.getElementById("remColor").value, description: document.getElementById("remDesc").value.trim() }); saveState(); render(); }
+
+    function renderStats() {
+      const sessions = statsActivityFilter === "all" ? state.sessions : state.sessions.filter(s => s.activityId === statsActivityFilter);
+      const byActivity = state.activities.map(a => ({ name: a.name, mins: state.sessions.filter(s => s.activityId === a.id).reduce((sum, x) => sum + Number(x.minutes || 0), 0) }));
+      const maxMins = Math.max(60, ...byActivity.map(x => x.mins));
+
+      return `
+        <div class="between mb-2">
+          <h2>Estatísticas</h2>
+          <div class="row">
+            ${["today", "week", "month", "year"].map(p => `<button class="${statsPeriod === p ? "primary" : "ghost"}" onclick="statsPeriod='${p}';render()">${p === "today" ? "Hoje" : p === "week" ? "Semana" : p === "month" ? "Mês" : "Ano"}</button>`).join("")}
+          </div>
+        </div>
+        <div class="panel mb-2">
+          <label class="muted">Filtrar por atividade individual:</label>
+          <select style="max-width:280px" class="mt-2" onchange="statsActivityFilter=this.value;render()">
+            <option value="all">Todas as atividades</option>
+            ${state.activities.map(a => `<option value="${a.id}" ${statsActivityFilter === a.id ? "selected" : ""}>${a.name}</option>`).join("")}
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Tempo dedicado por atividade</h3>
+            <div class="mt-3">${byActivity.map(item => `<div class="bar-row"><div class="between"><span>${item.name}</span><strong>${item.mins} min</strong></div><div class="bar-track"><div class="bar-val" style="width:${Math.round((item.mins / maxMins) * 100)}%"></div></div></div>`).join("")}</div>
+          </div>
+          <div class="panel">
+            <h3>Metas e consistência</h3>
+            <p class="mt-2">Sessões no filtro atual: <strong>${sessions.length}</strong></p>
+            <p class="mt-2">Total de minutos no filtro: <strong>${sessions.reduce((s, x) => s + Number(x.minutes || 0), 0)} min</strong></p>
+            <p class="mt-2">Metas cadastradas: <strong>${state.goals.length}</strong></p>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDrawerSection(page) { closeDrawer(); currentPage = page; render(); }
+    function closeDrawer() { document.getElementById("drawerBackdrop").classList.remove("open"); document.getElementById("sideDrawer").classList.remove("open"); }
+
+    function renderProfile() {
+      return `
+        <div class="panel">
+          <h2>Perfil e Conta</h2>
+          <p class="muted mt-2">Dados isolados por conta do usuário.</p>
+          <form onsubmit="saveProfile(event)" class="grid-2 mt-3">
+            <input id="profName" value="${state.user.name}" required />
+            <input id="profEmail" type="email" value="${state.user.email}" required />
+            <button class="primary" type="submit">Salvar perfil</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveProfile(e) { e.preventDefault(); if (!guardWrite()) return; state.user.name = document.getElementById("profName").value.trim(); state.user.email = document.getElementById("profEmail").value.trim(); saveState(); render(); }
+
+    function renderSettings() {
+      return `
+        <div class="panel">
+          <h2>Configurações</h2>
+          <div class="mt-3">
+            <h4>Aparência</h4>
+            <div class="row mt-2">
+              <button class="${state.preferences.theme === "dark" ? "primary" : "ghost"}" onclick="setTheme('dark')">Tema escuro</button>
+              <button class="${state.preferences.theme === "light" ? "primary" : "ghost"}" onclick="setTheme('light')">Tema claro</button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <h4>Notificações</h4>
+            <label class="row mt-2"><input type="checkbox" ${state.preferences.notificationsEnabled ? "checked" : ""} onchange="state.preferences.notificationsEnabled=this.checked;saveState()" /> Ativar notificações de rotinas e metas</label>
+            <div class="row mt-2"><span class="muted">Horário padrão de rotinas:</span><input type="time" style="max-width:160px" value="${state.preferences.routineReminderTime}" onchange="state.preferences.routineReminderTime=this.value;saveState()" /></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setTheme(theme) { if (!guardWrite()) return; state.preferences.theme = theme; saveState(); render(); }
+
+    function renderTrash() {
+      return `
+        <div class="panel">
+          <h2>Lixeira</h2>
+          ${state.trash.length ? state.trash.map((t, i) => `
+            <div class="between mt-3" style="border-bottom:1px solid var(--border-color);padding-bottom:10px">
+              <div><span class="badge">${t.type}</span> <strong>${t.item.title || t.item.name}</strong><div class="muted">Excluído em ${t.deletedAt}</div></div>
+              <div class="row"><button class="primary" onclick="restoreTrash(${i})">Recuperar</button><button class="danger" onclick="purgeTrash(${i})">Excluir definitivo</button></div>
+            </div>
+          `).join("") : `<p class="muted mt-2">A lixeira está vazia.</p>`}
+        </div>
+      `;
+    }
+
+    function restoreTrash(idx) { if (!guardWrite()) return; const entry = state.trash[idx]; if (!entry) return; if (entry.type === "Rotina") state.routines.push(entry.item); if (entry.type === "Atividade") state.activities.unshift(entry.item); state.trash.splice(idx, 1); saveState(); render(); }
+    function purgeTrash(idx) { if (!guardWrite()) return; state.trash.splice(idx, 1); saveState(); render(); }
+
+    function exportDataCSV() {
+      const lines = ["Tipo,Titulo,Data"];
+      state.activities.forEach(a => lines.push(`Atividade,"${a.name.replaceAll('"', '""')}",${a.startDate}`));
+      state.goals.forEach(g => lines.push(`Meta,"${g.title.replaceAll('"', '""')} (${goalProgress(g)}%)",${g.deadline}`));
+      state.routines.forEach(r => lines.push(`Rotina,"${r.title.replaceAll('"', '""')}",Hoje`));
+      state.sessions.forEach(s => lines.push(`Sessao,"${s.minutes} min - ${(s.note || "").replaceAll('"', '""')}",${s.date}`));
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "nuvora-exportacao.csv"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("globalSearch").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById("searchResults");
+      if (!q) { box.style.display = "none"; return; }
+      const hits = [];
+      state.activities.filter(a => a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)).forEach(a => hits.push({ label: a.name, origin: "Atividade", action: () => openActivity(a.id) }));
+      state.goals.filter(g => g.title.toLowerCase().includes(q)).forEach(g => hits.push({ label: g.title, origin: "Meta", action: () => openActivity(g.activityId) }));
+      state.routines.filter(r => r.title.toLowerCase().includes(q)).forEach(r => hits.push({ label: r.title, origin: "Rotina", action: () => navigate("home") }));
+      state.notes.filter(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)).forEach(n => hits.push({ label: n.title, origin: "Anotação", action: () => openActivity(n.activityId) }));
+      state.reminders.filter(rem => rem.title.toLowerCase().includes(q)).forEach(rem => hits.push({ label: rem.title, origin: "Lembrete", action: () => { selectedCalDay = rem.date; navigate("calendar"); } }));
+      box.innerHTML = hits.length ? hits.map((h, i) => `<div class="search-item" data-hit="${i}"><span>${h.label}</span><span class="badge">${h.origin}</span></div>`).join("") : `<div class="search-item"><span class="muted">Nenhum resultado encontrado.</span></div>`;
+      box.querySelectorAll("[data-hit]").forEach(el => { el.onclick = () => { hits[Number(el.dataset.hit)].action(); box.style.display = "none"; e.target.value = ""; }; });
+      box.style.display = "block";
+    });
+
+    document.getElementById("themeBtn").onclick = () => setTheme(state.preferences.theme === "dark" ? "light" : "dark");
+    document.getElementById("menuBtn").onclick = () => { document.getElementById("drawerBackdrop").classList.add("open"); document.getElementById("sideDrawer").classList.add("open"); };
+    document.getElementById("closeDrawer").onclick = closeDrawer;
+    document.getElementById("drawerBackdrop").onclick = closeDrawer;
+    document.getElementById("notifBtn").onclick = () => alert(`Notificações: ${state.preferences.notificationsEnabled ? "Ativas" : "Desativadas"} | Horário padrão: ${state.preferences.routineReminderTime}`);
+    window.addEventListener("online", renderShellChrome);
+    window.addEventListener("offline", renderShellChrome);
+
+    /* PWA: Registro do Service Worker e botão de instalação */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(err => console.error("Erro SW:", err));
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("installPwaBtn");
+      if (btn) btn.style.display = "block";
+    });
+
+    document.getElementById("installPwaBtn").onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installPwaBtn").style.display = "none";
+    };
+
+    render();
+  </script>
+</body>
+</html>
